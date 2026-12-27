@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://devports.anikt.com/sitemap.xml

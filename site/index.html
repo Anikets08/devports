@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Devports: Mac Menu Bar App for Claude Code, Ports &amp; Worktrees</title>
+    <meta
+      name="description"
+      content="See which Claude Code session is waiting on you, what's running on every port, and which git worktrees are eating your disk. Free, open source Mac app."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#05070e" />
+    <link rel="canonical" href="https://devports.anikt.com/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Devports" />
+    <meta property="og:url" content="https://devports.anikt.com/" />
+    <meta property="og:title" content="Devports: Mac Menu Bar App for Claude Code, Ports &amp; Worktrees" />
+    <meta
+      property="og:description"
+      content="See which AI coding agent is waiting on you, what is running on every port, and which worktrees are eating your disk. Free and open source."
+    />
+    <meta property="og:image" content="https://devports.anikt.com/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Devports: Mac Menu Bar App for Claude Code, Ports &amp; Worktrees" />
+    <meta
+      name="twitter:description"
+      content="Which agent needs you, what is on every port, and which worktrees are eating your disk, in one free, open source Mac menu bar app."
+    />
+    <meta name="twitter:image" content="https://devports.anikt.com/og-image.jpg" />
+
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="logo-mark.svg" />
+    <link rel="icon" type="image/png" href="icon.png" />
+    <link rel="apple-touch-icon" href="icon.png" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="styles.css" />
+
+    <!-- Structured Data: SoftwareApplication + FAQPage -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Devports",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "macOS 14.0+",
+            "softwareVersion": "1.1.0",
+            "fileSize": "6.5MB",
+            "description": "Native macOS menu bar app that shows which AI coding agents are waiting on you, tracks localhost ports and Docker containers by project and git worktree, and reclaims disk space from old build caches.",
+            "url": "https://devports.anikt.com/",
+            "image": "https://devports.anikt.com/og-image.jpg",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock",
+              "url": "https://devports.anikt.com/download"
+            },
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/license/mit",
+            "sameAs": "https://github.com/Anikets08/devports"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Which AI coding agents does Devports support?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Claude Code sessions show their full status: waiting on you, working, or idle. Codex and OpenCode sessions are detected as running, with their project, memory, and CPU. Devports does not read your prompts or transcripts."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is disk cleanup safe?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Devports only offers folders your tools can regenerate, such as node_modules, .next, Pods, and Xcode DerivedData, and moves them to the Trash instead of deleting them. Clean Inactive skips projects with a running dev server or a working agent."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which macOS versions and Macs are supported?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Devports requires macOS 14 (Sonoma) or newer and runs natively on Apple Silicon (M1–M4) and Intel Macs."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Devports work with OrbStack, Docker Desktop, and Colima?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Devports reads running containers, Compose project metadata, published ports, and live memory/CPU from Docker, and automatically deduplicates OrbStack and Docker host proxy ports."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is it really free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Devports is free and open source under the MIT license, with no paid version, account or license key."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What does Devports send over the internet?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "It counts each Mac once on first launch with an empty request, and checks devports.anikt.com for updates. Your projects, branches, file paths, and agent sessions never leave your Mac."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+
+  <body>
+    <!-- Full-bleed Living ASCII Terminal-Art Hero -->
+    <header class="ascii-hero" id="top">
+      <canvas class="ascii-canvas" id="ascii-canvas" aria-hidden="true"></canvas>
+      <div class="ascii-vignette" aria-hidden="true"></div>
+
+      <nav class="hero-topbar" aria-label="Primary navigation">
+        <a class="topbar-brand" href="#top" aria-label="Devports home">
+          <img src="logo-mark.svg" alt="Devports" width="34" height="36" />
+        </a>
+        <div class="topbar-meta">
+          <a href="#about">about</a>
+          <a href="#preview">preview</a>
+          <a href="#specs">specs</a>
+          <a href="https://github.com/Anikets08/devports" class="keep-mobile">github</a>
+        </div>
+      </nav>
+
+      <div class="hero-center">
+        <div class="wordmark-wrap">
+          <svg
+            class="wordmark-svg"
+            viewBox="0 0 640 94"
+            role="img"
+            aria-label="Devports"
+          >
+            <text
+              x="50%"
+              y="68"
+              text-anchor="middle"
+              font-family="JetBrains Mono, ui-monospace, Menlo, monospace"
+              font-size="76"
+              font-weight="700"
+              letter-spacing="10"
+              fill="rgba(77, 204, 255, 0.05)"
+              stroke="rgba(235, 244, 255, 0.94)"
+              stroke-width="1.65"
+              stroke-linejoin="round"
+            >DEVPORTS</text>
+          </svg>
+        </div>
+
+        <h1 class="hero-sub">
+          <strong>Know which agent needs you.</strong>
+          <span>Claude Code sessions, ports, git worktrees &amp; disk space, all in your Mac's menu bar</span>
+        </h1>
+
+        <div class="pill-dock" role="group" aria-label="Primary actions">
+          <a class="dock-btn" href="/download">
+            <svg class="ic-emerald" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16" />
+            </svg>
+            <span>Download for Mac · Free</span>
+          </a>
+
+          <a class="dock-btn" href="#preview">
+            <svg class="ic-amber" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none" />
+            </svg>
+            <span>Live Demo</span>
+          </a>
+
+          <a class="dock-btn" href="#specs">
+            <svg class="ic-rose" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>Explore Specs</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Editorial Monospace Body -->
+    <main class="editorial">
+      <!-- About -->
+      <section class="ed-section" id="about">
+        <h2 class="ed-heading">
+          <span class="ed-heading-icon ic-violet" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></svg>
+          </span>
+          <span>About</span>
+        </h2>
+
+        <p class="ed-p">
+          Running coding agents in parallel is easy. Keeping track of them isn't. One has been stuck on a permission prompt for twenty minutes, another left a dev server on <code>:3000</code>, and five old worktrees are each holding gigabytes of <code>node_modules</code>.
+        </p>
+
+        <p class="ed-p">
+          Devports puts all of it in your menu bar, grouped by project. See <strong>which agent is waiting on you</strong>, jump to the app it's running in, stop the server that's holding your port, and <strong>clear out build caches</strong> you no longer need.
+        </p>
+
+        <p class="ed-p">
+          It's a <a class="inline-link" href="#specs">native Swift app under 7 MB</a>. No Electron, no hooks to install, and no account. It's <strong>free and open source</strong>, and the code is <a class="inline-link" href="https://github.com/Anikets08/devports">on GitHub</a>.
+        </p>
+      </section>
+
+      <!-- Interactive Preview -->
+      <section class="ed-section" id="preview">
+        <h2 class="ed-heading">
+          <span class="ed-heading-icon ic-cyan" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></svg>
+          </span>
+          <span>Live Preview</span>
+        </h2>
+
+        <p class="ed-p">
+          This one's interactive. Open <code>Agents</code> to see who's waiting, click a <code>:port</code> to copy its URL, hover a row to stop it, or try <code>Clean Inactive</code> under <code>Disk</code>.
+        </p>
+
+        <div class="demo-frame" role="region" aria-label="Interactive Devports macOS menu bar preview">
+          <div class="mac-menubar" aria-hidden="true">
+            <div class="mac-menubar-left">
+              <span></span>
+              <span>Ghostty</span>
+              <span>Shell</span>
+              <span>Window</span>
+            </div>
+            <div class="mac-menubar-right">
+              <span class="menubar-pill" aria-label="Devports menu bar item">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.4 2.2H7.2A5.8 5.8 0 0 1 7.2 13.8H2.4Z" stroke-width="1.55" />
+                  <path d="M4.3 8.4H5.7L6.9 5.7L8.3 10.2L9.4 8H10.8" stroke-width="1.25" />
+                  <circle cx="13" cy="8" r="1.45" fill="currentColor" stroke="none" />
+                </svg>
+                <span class="mb-stack">
+                  <span class="mb-top" id="demo-mb-count">7</span>
+                  <span class="mb-bot" id="demo-mb-mem">1.6G</span>
+                </span>
+                <span class="mb-badge" id="demo-mb-badge">1</span>
+              </span>
+              <span>Wi-Fi</span>
+              <span>13:24</span>
+            </div>
+          </div>
+
+          <div class="demo-canvas">
+            <div class="popover">
+              <div class="pop-header">
+                <div class="pop-title">
+                  <span class="pop-live-dot"></span>
+                  <span>Devports</span>
+                  <span class="pop-count" id="demo-port-count">7 ports</span>
+                </div>
+
+                <div class="pop-controls">
+                  <button class="icon-btn" id="demo-search-toggle" title="Search demo" type="button" aria-label="Search ports">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="seg-tabs" role="group" aria-label="Demo view">
+                <button class="seg-tab active" data-tab="all" type="button" aria-pressed="true">All</button>
+                <button class="seg-tab" data-tab="agents" type="button" aria-pressed="false">Agents <span class="tab-badge" id="demo-tab-badge">1</span></button>
+                <button class="seg-tab" data-tab="projects" type="button" aria-pressed="false">Projects</button>
+                <button class="seg-tab" data-tab="docker" type="button" aria-pressed="false">Services</button>
+                <button class="seg-tab" data-tab="disk" type="button" aria-pressed="false">Disk</button>
+              </div>
+
+              <div class="pop-search-wrap" id="demo-search-wrap">
+                <input
+                  id="demo-search"
+                  class="pop-search"
+                  type="text"
+                  placeholder="Try 3000, postgres, stripe, or checkout…"
+                  aria-label="Filter demo ports"
+                />
+              </div>
+
+              <div class="pop-body">
+                <div id="demo-agents-root" class="demo-stack"></div>
+
+                <div class="pop-card" id="demo-mem-card">
+                  <div class="mem-top">
+                    <div>
+                      <div class="micro-label">Live Memory</div>
+                      <div class="mem-readout">
+                        <span class="mem-big" id="demo-total-mem">1.62 GB</span>
+                        <span class="cpu-pill" id="demo-cpu-pill">CPU 7.7%</span>
+                      </div>
+                    </div>
+                    <div class="mem-legend">
+                      <div class="legend-item">
+                        <span class="dot" style="background:var(--emerald)"></span>
+                        <span>Apps</span>
+                        <strong id="demo-apps-mem">1.08 GB</strong>
+                      </div>
+                      <div class="legend-item">
+                        <span class="dot" style="background:var(--cyan)"></span>
+                        <span>Services</span>
+                        <strong id="demo-docker-mem">556 MB</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="chart-well">
+                    <div class="chart-meta">
+                      <span><span class="dot" style="background:var(--cyan);width:5px;height:5px"></span> Total &nbsp; <span style="color:var(--emerald)">--</span> Apps</span>
+                      <span id="demo-peak">Peak 2.0 GB</span>
+                    </div>
+                    <svg class="spark-svg" viewBox="0 0 340 52" preserveAspectRatio="none" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#33e0f5" stop-opacity="0.34" />
+                          <stop offset="65%" stop-color="#3de6a3" stop-opacity="0.08" />
+                          <stop offset="100%" stop-color="#3de6a3" stop-opacity="0" />
+                        </linearGradient>
+                        <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+                          <stop offset="0%" stop-color="#3de6a3" />
+                          <stop offset="55%" stop-color="#33e0f5" />
+                          <stop offset="100%" stop-color="#4dccff" />
+                        </linearGradient>
+                      </defs>
+                      <line x1="0" y1="26" x2="340" y2="26" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 4" />
+                      <path id="spark-area" fill="url(#areaGrad)" />
+                      <path id="spark-apps" fill="none" stroke="rgba(61,230,163,0.8)" stroke-width="1.2" stroke-dasharray="3 3" />
+                      <path id="spark-total" fill="none" stroke="url(#lineGrad)" stroke-width="2" stroke-linecap="round" />
+                      <circle id="spark-dot" r="3.2" fill="#4dccff" />
+                    </svg>
+                  </div>
+
+                  <div class="micro-label" style="margin-bottom:6px">Top Consumers</div>
+                  <div class="consumers" id="demo-consumers"></div>
+                </div>
+
+                <div id="demo-list-root" class="demo-stack"></div>
+              </div>
+
+              <div class="pop-footer">
+                <span>Interactive simulation · Hover any row</span>
+                <button id="demo-reset-btn" type="button" style="background:none;border:none;color:var(--sky);font-size:10.5px;font-weight:600;cursor:pointer;padding:0">
+                  Reset demo
+                </button>
+              </div>
+
+              <div class="pop-toast" id="demo-toast" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+        <p class="demo-caption">// made-up projects. the real app shows what's running on your Mac</p>
+      </section>
+
+      <!-- Specs / Capabilities (man-page style) -->
+      <section class="ed-section" id="specs">
+        <h2 class="ed-heading">
+          <span class="ed-heading-icon ic-emerald" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+          </span>
+          <span>Capabilities</span>
+        </h2>
+
+        <div class="spec-table">
+          <div class="spec-row">
+            <div class="spec-key"><span class="spec-key-dot" style="background:var(--amber)"></span>agents</div>
+            <div class="spec-val">
+              Shows every Claude Code session as waiting, working, or idle, with its project, branch, memory, and how long it's been that way. A count appears in the menu bar when one needs you, with optional notifications. Codex and OpenCode sessions are listed too.
+            </div>
+          </div>
+
+          <div class="spec-row">
+            <div class="spec-key"><span class="spec-key-dot" style="background:var(--rose)"></span>disk</div>
+            <div class="spec-val">
+              Measures <code>node_modules</code>, <code>.next</code>, <code>Pods</code>, <code>target</code>, <code>.venv</code>, and Xcode DerivedData across your worktrees. Flags stale, merged, and uncommitted ones, moves caches to the Trash, and removes clean worktrees for you.
+            </div>
+          </div>
+
+          <div class="spec-row">
+            <div class="spec-key"><span class="spec-key-dot" style="background:var(--violet)"></span>worktrees</div>
+            <div class="spec-val">
+              Walks each process's <code>cwd</code> via native <code>PROC_PIDVNODEPATHINFO</code>, reads <code>.git</code> worktree pointers and <code>package.json</code>, and groups sibling <code>FE</code>, <code>BE</code>, and <code>APP</code> servers under one feature workspace card.
+            </div>
+          </div>
+
+          <div class="spec-row">
+            <div class="spec-key"><span class="spec-key-dot" style="background:var(--cyan)"></span>containers</div>
+            <div class="spec-val">
+              Tracks Docker, OrbStack, and Colima containers with Compose labels, published host ports, live RAM/CPU, and automatic deduplication of host proxy ports.
+            </div>
+          </div>
+
+          <div class="spec-row">
+            <div class="spec-key"><span class="spec-key-dot" style="background:var(--emerald)"></span>live memory</div>
+            <div class="spec-val">
+              Uses macOS <code>proc_pid_rusage</code> (<code>ri_phys_footprint</code>)—the same metric Activity Monitor reports—plotted as a live Swift Charts sparkline with proportional top-consumer bars.
+            </div>
+          </div>
+
+          <div class="spec-row">
+            <div class="spec-key"><span class="spec-key-dot" style="background:var(--sky)"></span>actions</div>
+            <div class="spec-val">
+              Click any HTTP port to open in your browser, copy <code>localhost</code> URLs, reveal worktree folders in Finder, restart/stop Docker containers, or <code>⌥</code>-click to send <code>SIGKILL</code>.
+            </div>
+          </div>
+
+          <div class="spec-row">
+            <div class="spec-key"><span class="spec-key-dot" style="background:var(--slate)"></span>footprint</div>
+            <div class="spec-val">
+              Pure Swift, SwiftUI, and AppKit. Under <code>7 MB</code>, and about <code>0.1%</code> CPU in the background on our test Mac. It slows down when closed and pauses while your display sleeps.
+            </div>
+          </div>
+
+          <div class="spec-row">
+            <div class="spec-key"><span class="spec-key-dot" style="background:var(--slate)"></span>privacy</div>
+            <div class="spec-val">
+              No analytics and no cloud sync. The app counts each Mac once with an empty request, and checks for updates. Your projects, branches, and agent sessions never leave your Mac, and Devports doesn't read your prompts or transcripts.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Install. The id is "license" because the 1.0 app links to it. -->
+      <section class="ed-section" id="license">
+        <h2 class="ed-heading">
+          <span class="ed-heading-icon ic-emerald" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16" /></svg>
+          </span>
+          <span>Install</span>
+        </h2>
+
+        <div class="license-box">
+          <div class="license-top">
+            <div class="license-price">
+              <span class="amt">Free</span>
+              <span class="unit">open source · MIT</span>
+            </div>
+            <span class="license-tag" id="install-count" hidden></span>
+          </div>
+
+          <ul class="license-bullets">
+            <li>All features included</li>
+            <li>No account or license key</li>
+            <li>Notarized by Apple</li>
+            <li>Updates itself</li>
+          </ul>
+
+          <div class="license-actions">
+            <a class="buy-btn" href="/download">
+              <span>Download for Mac</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+            <a class="inline-link" href="https://github.com/Anikets08/devports">View the code on GitHub</a>
+          </div>
+
+          <p class="license-note">
+            Open the .dmg and drag Devports to Applications. Requires macOS 14 or newer, on Apple Silicon or Intel.
+          </p>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="ed-section" id="faq">
+        <h2 class="ed-heading">
+          <span class="ed-heading-icon ic-sky" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+          </span>
+          <span>FAQ</span>
+        </h2>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Which AI coding agents does it support?</summary>
+            <div class="faq-answer">
+              Claude Code sessions show their full status: waiting on you, working, or idle. Codex and OpenCode sessions are detected as running, with their project, memory, and CPU. There are no hooks to install. Devports is an independent app, not affiliated with Anthropic or OpenAI.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Is disk cleanup safe?</summary>
+            <div class="faq-answer">
+              Devports only offers folders your tools can regenerate, like <code>node_modules</code> or DerivedData, and moves them to the Trash instead of deleting them. "Clean Inactive" asks you to confirm, and skips projects with a running dev server or a working agent. You'll need to reinstall dependencies before running a cleaned project again.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Which macOS versions and chips are supported?</summary>
+            <div class="faq-answer">
+              macOS 14 (Sonoma) and newer, including Sequoia and Tahoe, running natively on Apple Silicon (M1–M4) and Intel Macs.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Does it work with OrbStack, Docker Desktop, and Colima?</summary>
+            <div class="faq-answer">
+              Yes. When Docker is running, Devports reads running containers, Compose project metadata, published host ports, and live stats—while automatically deduplicating OrbStack/Docker host proxy listeners.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Is it really free?</summary>
+            <div class="faq-answer">
+              Yes. Devports is free and open source under the MIT license, with no paid version, account or license key. The code is <a class="inline-link" href="https://github.com/Anikets08/devports">on GitHub</a>, where you can also report bugs and suggest features.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>What does Devports send over the internet?</summary>
+            <div class="faq-answer">
+              It counts each Mac once on first launch with an empty request, and checks devports.anikt.com for updates. Your projects, branches, file paths, and agent sessions never leave your Mac. The <a class="inline-link" href="/privacy">privacy page</a> shows how to turn the count off.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Guides -->
+      <section class="ed-section" id="guides">
+        <h2 class="ed-heading">
+          <span class="ed-heading-icon ic-violet" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15A2.5 2.5 0 0 0 6.5 22H20v-5" /></svg>
+          </span>
+          <span>Guides</span>
+        </h2>
+
+        <p class="ed-p">How to do the same jobs by hand, with free commands you can paste into Terminal.</p>
+
+        <ul class="guide-list">
+          <li><a class="inline-link" href="/guides/port-already-in-use-mac">Port already in use on Mac: find what's using it and stop it</a></li>
+          <li><a class="inline-link" href="/guides/claude-code-waiting-for-input">How to know when Claude Code is waiting for you on Mac</a></li>
+          <li><a class="inline-link" href="/guides/clean-up-git-worktrees-mac">Git worktrees filling your disk? Find and remove old ones on Mac</a></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>devports · native macOS 14+</span>
+        <div class="footer-links">
+          <a href="/download">download</a>
+          <a href="mailto:31aniket.singh@gmail.com">support</a>
+          <a href="#about">about</a>
+          <a href="#preview">preview</a>
+          <a href="https://github.com/Anikets08/devports">github</a>
+          <a href="#guides">guides</a>
+          <a href="/terms">terms</a>
+          <a href="/privacy">privacy</a>
+        </div>
+        <span>© 2026</span>
+      </div>
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

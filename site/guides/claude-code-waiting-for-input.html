@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to know when Claude Code is waiting for you on Mac</title>
+    <meta name="description" content="Get a macOS notification when Claude Code needs permission or input, and see which of several sessions is waiting." />
+    <link rel="canonical" href="https://devports.anikt.com/guides/claude-code-waiting-for-input" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Devports" />
+    <meta property="og:url" content="https://devports.anikt.com/guides/claude-code-waiting-for-input" />
+    <meta property="og:title" content="How to know when Claude Code is waiting for you on Mac" />
+    <meta property="og:description" content="Get a macOS notification when Claude Code needs permission or input, and see which of several sessions is waiting." />
+    <meta property="og:image" content="https://devports.anikt.com/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/logo-mark.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "How to know when Claude Code is waiting for you on Mac",
+        "description": "Get a macOS notification when Claude Code needs permission or input, and see which of several sessions is waiting.",
+        "url": "https://devports.anikt.com/guides/claude-code-waiting-for-input",
+        "image": "https://devports.anikt.com/og-image.jpg",
+        "datePublished": "2026-12-26",
+        "dateModified": "2026-12-26",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Devports",
+          "url": "https://devports.anikt.com/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="legal-header">
+      <div class="legal-header-inner">
+        <a class="topbar-brand" href="/" aria-label="Devports home">
+          <img src="/logo-mark.svg" alt="Devports" width="34" height="36" />
+        </a>
+        <a class="inline-link" href="/">← Devports</a>
+      </div>
+    </header>
+
+    <main class="legal-main guide">
+      <h1>Know when Claude Code is waiting for you</h1>
+      <p class="legal-updated">Updated December 26, 2026</p>
+
+      <p>With one Claude Code session you notice the permission prompt. With five, one can sit on "Allow this command?" for twenty minutes while you work in another window. Here are two free ways to catch it, and where each falls short.</p>
+
+      <h2>Option 1: a notification hook</h2>
+      <p>Claude Code can run a command whenever it wants your attention. Add this to <code>~/.claude/settings.json</code>. If the file already has a <code>hooks</code> section, add <code>Notification</code> inside it:</p>
+      <pre class="cmd"><code>{
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "permission_prompt|idle_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "osascript -e 'display notification \"Claude Code needs your attention\" with title \"Claude Code\"'"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+      <p>Type <code>/hooks</code> in Claude Code to check that it's listed.</p>
+      <ul>
+        <li><code>permission_prompt</code> fires when a permission prompt has waited about six seconds.</li>
+        <li><code>idle_prompt</code> fires about a minute after Claude finishes, if you haven't typed anything.</li>
+      </ul>
+      <p>Both are described in the <a class="inline-link" href="https://code.claude.com/docs/en/hooks-guide">Claude Code hooks guide</a>.</p>
+
+      <h2>If no notification appears</h2>
+      <p><code>osascript</code> notifications come from Script Editor, and they fail silently if it isn't allowed to send them. Run this once:</p>
+      <pre class="cmd"><code>osascript -e 'display notification "test"'</code></pre>
+      <p>Then open System Settings, go to Notifications, find Script Editor, and turn on Allow Notifications.</p>
+
+      <h2>Option 2: list every session</h2>
+      <p>A notification tells you that something is waiting. This tells you which one:</p>
+      <pre class="cmd"><code>claude agents --json | jq -r '.[] | [.status // .state, .cwd] | @tsv'</code></pre>
+      <p>Each line is a session's status and its folder. Look for <code>waiting</code> or <code>blocked</code>. <code>jq</code> comes with recent versions of macOS; on older ones, install it with <code>brew install jq</code>.</p>
+
+      <h2>Where these fall short</h2>
+      <ul>
+        <li>The notification is the same for every session, so you still have to find the right window.</li>
+        <li>If you miss it, nothing stays on screen to remind you.</li>
+        <li>The list only updates when you run it.</li>
+      </ul>
+      <p>I run several sessions at a time, so I built <a class="inline-link" href="/">Devports</a>: a count in the Mac menu bar when a session needs you, and a list of every session by project showing which are waiting, working or idle, and for how long. There are no hooks to set up, and it doesn't read your prompts or transcripts. Codex and OpenCode sessions are listed as running, without a waiting status. It's free and <a class="inline-link" href="https://github.com/Anikets08/devports">open source</a>, and you can <a class="inline-link" href="/#preview">try the demo in your browser</a>.</p>
+
+      <h2>More guides</h2>
+      <ul>
+        <li><a class="inline-link" href="/guides/port-already-in-use-mac">Port already in use on Mac: find what's using it and stop it</a></li>
+        <li><a class="inline-link" href="/guides/clean-up-git-worktrees-mac">Git worktrees filling your disk? Find and remove old ones on Mac</a></li>
+      </ul>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>© 2026 devports</span>
+        <div class="footer-links">
+          <a href="/">home</a>
+          <a href="/terms">terms</a>
+          <a href="/privacy">privacy</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Devports</title>
+        <item>
+            <title>1.1.0</title>
+            <pubDate>Sun, 27 Dec 2026 11:43:31 +0530</pubDate>
+            <sparkle:version>1.1.0</sparkle:version>
+            <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://devports.anikt.com/downloads/Devports-1.1.0.dmg" length="3672340" type="application/octet-stream" sparkle:edSignature="utwA+wHHQZi8bv/b8cCq85ILkJDBWaLZ4aYJ2N9ga6zkjJd2FY3sW0ZfbrEgwY1AnXi203qRurTg1E2j2OuxCg=="/>
+        </item>
+        <item>
+            <title>1.0.1</title>
+            <pubDate>Sat, 26 Dec 2026 19:52:22 +0530</pubDate>
+            <sparkle:version>1.0.1</sparkle:version>
+            <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://devports.anikt.com/downloads/Devports-1.0.1.dmg" length="3809219" type="application/octet-stream" sparkle:edSignature="NIjrS8hdyB6PLP2uYVRMClviTd/IfALs/8RN4ZWZf2/DZex7G/eCA4RIVWTemZ/tCXiLlCptQtApxHkjR8DzBA=="/>
+        </item>
+        <item>
+            <title>1.0.0</title>
+            <pubDate>Sat, 26 Dec 2026 19:09:57 +0530</pubDate>
+            <sparkle:version>1.0.0</sparkle:version>
+            <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://devports.anikt.com/downloads/Devports-1.0.0.dmg" length="3812626" type="application/octet-stream" sparkle:edSignature="tO7hJkM5exZeJMjCEsSuqw0IFoN4eBwHGOoez4tmzS6r8jKqHSU6Wbi8VsY9En33Gf3qtWpO9QoAzuh7pr5iBg=="/>
+        </item>
+    </channel>
+</rss>

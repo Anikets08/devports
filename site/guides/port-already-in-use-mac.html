@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Port already in use on Mac: find what's using it and stop it</title>
+    <meta name="description" content="See which process is holding port 3000, 5000 or any other port on macOS, which project it belongs to, and how to stop it safely." />
+    <link rel="canonical" href="https://devports.anikt.com/guides/port-already-in-use-mac" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Devports" />
+    <meta property="og:url" content="https://devports.anikt.com/guides/port-already-in-use-mac" />
+    <meta property="og:title" content="Port already in use on Mac: find what's using it and stop it" />
+    <meta property="og:description" content="See which process is holding port 3000, 5000 or any other port on macOS, which project it belongs to, and how to stop it safely." />
+    <meta property="og:image" content="https://devports.anikt.com/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/logo-mark.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "Port already in use on Mac: find what's using it and stop it",
+        "description": "See which process is holding port 3000, 5000 or any other port on macOS, which project it belongs to, and how to stop it safely.",
+        "url": "https://devports.anikt.com/guides/port-already-in-use-mac",
+        "image": "https://devports.anikt.com/og-image.jpg",
+        "datePublished": "2026-12-26",
+        "dateModified": "2026-12-26",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Devports",
+          "url": "https://devports.anikt.com/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="legal-header">
+      <div class="legal-header-inner">
+        <a class="topbar-brand" href="/" aria-label="Devports home">
+          <img src="/logo-mark.svg" alt="Devports" width="34" height="36" />
+        </a>
+        <a class="inline-link" href="/">← Devports</a>
+      </div>
+    </header>
+
+    <main class="legal-main guide">
+      <h1>Port already in use</h1>
+      <p class="legal-updated">Updated December 26, 2026</p>
+
+      <p>Your dev server says <code>EADDRINUSE</code> or "port 3000 is already in use". Something on your Mac is still listening on that port, often a server from another terminal tab, a git worktree, or a coding agent's session. Here's how to find it and stop it.</p>
+
+      <h2>1. Find the process</h2>
+      <pre class="cmd"><code>lsof -nP -iTCP:3000 -sTCP:LISTEN</code></pre>
+      <p>Change <code>3000</code> to your port. The <code>PID</code> column is the process ID. <code>-sTCP:LISTEN</code> matters: without it you also get programs that are only connected to the port, such as your browser.</p>
+      <p>No output? The process may belong to another user or to macOS. Run it again with <code>sudo</code> in front.</p>
+
+      <h2>2. Check which project it's from</h2>
+      <p><code>node</code> on its own doesn't tell you much. These show the folder it was started in, how long it's been running, and the full command (replace <code>12345</code> with the PID):</p>
+      <pre class="cmd"><code>lsof -a -p 12345 -d cwd -Fn
+ps -o pid,ppid,etime,command -p 12345</code></pre>
+      <p>Do this before stopping anything if you use several worktrees. They're often all running the same <code>next dev</code>, and the folder is the only difference.</p>
+
+      <h2>3. Stop it</h2>
+      <pre class="cmd"><code>kill 12345</code></pre>
+      <p>Plain <code>kill</code> asks the process to exit, so it can clean up. If it's still there after a few seconds, force it with <code>kill -9 12345</code>. Forcing skips the cleanup, so avoid it for databases.</p>
+      <p>If the port is taken again right away, something is restarting the server. Look at its parent process (<code>PPID</code> above): it's usually a watcher, a process manager or a coding agent.</p>
+
+      <h2>Port 5000 or 7000: it's probably AirPlay</h2>
+      <p>macOS uses ports 5000 and 7000 for AirPlay Receiver, which is why Flask and other tools that default to 5000 fail on a Mac. In step 1 it appears as <code>ControlCe</code> or <code>AirPlay</code>, depending on your macOS version. Stopping it doesn't help, because macOS starts it again. Search for "AirPlay Receiver" in System Settings and turn it off, or use another port.</p>
+
+      <h2>If it's a Docker container</h2>
+      <p>When <code>lsof</code> shows Docker or OrbStack, stop the container, not the process. This finds the one publishing the port:</p>
+      <pre class="cmd"><code>docker ps --filter "publish=3000"
+docker stop CONTAINER_ID</code></pre>
+
+      <h2>See every port at once</h2>
+      <pre class="cmd"><code>lsof -nP -iTCP -sTCP:LISTEN</code></pre>
+      <p>If you do this several times a day, that's what I built <a class="inline-link" href="/">Devports</a> for. It lists every dev server in your menu bar with its port, project, branch and worktree, and stops one with a click. It's free and <a class="inline-link" href="https://github.com/Anikets08/devports">open source</a>, and there's <a class="inline-link" href="/#preview">a demo you can try in the browser</a>.</p>
+
+      <h2>More guides</h2>
+      <ul>
+        <li><a class="inline-link" href="/guides/claude-code-waiting-for-input">How to know when Claude Code is waiting for you on Mac</a></li>
+        <li><a class="inline-link" href="/guides/clean-up-git-worktrees-mac">Git worktrees filling your disk? Find and remove old ones on Mac</a></li>
+      </ul>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>© 2026 devports</span>
+        <div class="footer-links">
+          <a href="/">home</a>
+          <a href="/terms">terms</a>
+          <a href="/privacy">privacy</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

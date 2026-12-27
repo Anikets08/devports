@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Git worktrees filling your disk? Find and remove old ones on Mac</title>
+    <meta name="description" content="Find out how much space git worktrees and their node_modules use on your Mac, and remove old ones without losing work." />
+    <link rel="canonical" href="https://devports.anikt.com/guides/clean-up-git-worktrees-mac" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Devports" />
+    <meta property="og:url" content="https://devports.anikt.com/guides/clean-up-git-worktrees-mac" />
+    <meta property="og:title" content="Git worktrees filling your disk? Find and remove old ones on Mac" />
+    <meta property="og:description" content="Find out how much space git worktrees and their node_modules use on your Mac, and remove old ones without losing work." />
+    <meta property="og:image" content="https://devports.anikt.com/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/logo-mark.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "Git worktrees filling your disk? Find and remove old ones on Mac",
+        "description": "Find out how much space git worktrees and their node_modules use on your Mac, and remove old ones without losing work.",
+        "url": "https://devports.anikt.com/guides/clean-up-git-worktrees-mac",
+        "image": "https://devports.anikt.com/og-image.jpg",
+        "datePublished": "2026-12-26",
+        "dateModified": "2026-12-26",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Devports",
+          "url": "https://devports.anikt.com/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="legal-header">
+      <div class="legal-header-inner">
+        <a class="topbar-brand" href="/" aria-label="Devports home">
+          <img src="/logo-mark.svg" alt="Devports" width="34" height="36" />
+        </a>
+        <a class="inline-link" href="/">← Devports</a>
+      </div>
+    </header>
+
+    <main class="legal-main guide">
+      <h1>Clean up old git worktrees</h1>
+      <p class="legal-updated">Updated December 26, 2026</p>
+
+      <p>Git worktrees share history, so the checkouts themselves are cheap. What fills your disk is everything installed inside them: each worktree can have its own <code>node_modules</code>, <code>.next</code>, <code>Pods</code> or <code>target</code>. Coding agents make it worse, because they create a worktree per task.</p>
+
+      <h2>1. See what you have</h2>
+      <p>Run this inside the repo. It prints the size of each worktree:</p>
+      <pre class="cmd"><code>git worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r dir; do
+  du -sh "$dir"
+done</code></pre>
+      <p>Claude Code puts the worktrees it creates in <code>.claude/worktrees/</code> inside the repo, so the main folder's size includes those too.</p>
+
+      <h2>2. Clear dependencies, keep the worktree</h2>
+      <p>If you might come back to a branch, delete only what you can reinstall. This lists every <code>node_modules</code> under a folder with its size:</p>
+      <pre class="cmd"><code>find ~/code -name node_modules -type d -prune -exec du -sh {} +</code></pre>
+      <p>Delete the ones you don't need, then run your install command when you return to that branch. If you use pnpm, you'll get back less than <code>du</code> suggests, because the files are shared with pnpm's store.</p>
+
+      <h2>3. Remove a worktree you've finished with</h2>
+      <pre class="cmd"><code>git worktree remove ../my-feature</code></pre>
+      <ul>
+        <li>Git refuses if there are modified or untracked files. Look at them before you reach for <code>--force</code>, which deletes them.</li>
+        <li>Ignored files don't count, so a <code>.env</code> that exists only in that worktree is deleted without a warning. Copy it out first.</li>
+        <li>Your branch and its commits are kept. Delete the branch separately with <code>git branch -d my-feature</code>, which refuses if it isn't merged.</li>
+      </ul>
+      <p>If git says the worktree is locked, check that no agent is still using it, then run <code>git worktree unlock</code> on it first.</p>
+      <p>Already deleted the folder in Finder? Run <code>git worktree prune</code> to clear git's record of it.</p>
+
+      <h2>4. Check nothing is still running in it</h2>
+      <p>A dev server started in a worktree keeps running after you've moved on, and holds its port. <a class="inline-link" href="/guides/port-already-in-use-mac">Find what is using the port</a> and stop it before you remove the folder.</p>
+
+      <h2>Doing this for every repo</h2>
+      <p>These commands work one repo at a time. <a class="inline-link" href="/">Devports</a>, the Mac menu bar app I make, measures build caches across all your repos and worktrees, marks which are stale, merged or have uncommitted changes, and moves caches to the Trash instead of deleting them. It skips projects with a running dev server or a working agent when you clean up in bulk. It's free and <a class="inline-link" href="https://github.com/Anikets08/devports">open source</a>, with <a class="inline-link" href="/#preview">a demo in the browser</a>.</p>
+
+      <h2>More guides</h2>
+      <ul>
+        <li><a class="inline-link" href="/guides/port-already-in-use-mac">Port already in use on Mac: find what's using it and stop it</a></li>
+        <li><a class="inline-link" href="/guides/claude-code-waiting-for-input">How to know when Claude Code is waiting for you on Mac</a></li>
+      </ul>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>© 2026 devports</span>
+        <div class="footer-links">
+          <a href="/">home</a>
+          <a href="/terms">terms</a>
+          <a href="/privacy">privacy</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
